@@ -13,6 +13,8 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(tomlplusplus)
 
+find_package(CUDAToolkit REQUIRED)
+
 add_library(hyperisp STATIC
     src/config.cpp
     src/pipeline.cpp
@@ -34,7 +36,9 @@ target_compile_options(hyperisp PRIVATE
 )
 
 target_include_directories(hyperisp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_libraries(hyperisp PUBLIC tomlplusplus::tomlplusplus)
+target_link_libraries(hyperisp PUBLIC tomlplusplus::tomlplusplus
+    CUDA::cudart
+)
 
 set_target_properties(hyperisp PROPERTIES
     CUDA_SEPARABLE_COMPILATION ON
