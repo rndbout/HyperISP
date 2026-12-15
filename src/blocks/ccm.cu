@@ -4,8 +4,7 @@
 // Licensed under the GNU General Public License v3.0 (GPL-3.0)
 
 #include <stdexcept>
-
-#include <toml++/toml.hpp>
+#include <vector>
 
 #include "ccm.hpp"
 
@@ -15,11 +14,11 @@ namespace
 CcmKernelParams
 make_params(const IspConfig& cfg)
 {
-    const toml::table* t = cfg.block_params("ccm");
+    const auto* t = cfg.block_params("ccm");
     if (!t)
         throw std::runtime_error("CcmBlock: missing [ccm] config section");
 
-    const toml::array* matrix = (*t)["matrix"].as_array();
+    const auto matrix = cfg.param_int_rows("ccm", "matrix");
     if (!matrix || matrix->size() != 3)
         throw std::runtime_error("CcmBlock: 'matrix' must have 3 rows");
 
@@ -27,15 +26,14 @@ make_params(const IspConfig& cfg)
 
     for (size_t row = 0; row < 3; ++row)
     {
-        const toml::array* row_arr = (*matrix)[row].as_array();
-        if (!row_arr || row_arr->size() != 4)
+        const std::vector<int64_t>& row_arr = (*matrix)[row];
+        if (row_arr.size() != 4)
             throw std::runtime_error("CcmBlock: each 'matrix' row must have 4 columns");
 
         for (size_t col = 0; col < 3; ++col)
-            kernel_params.matrix[row][col] =
-                static_cast<int32_t>((*row_arr)[col].value<int64_t>().value_or(0));
+            kernel_params.matrix[row][col] = static_cast<int32_t>(row_arr[col]);
 
-        kernel_params.bias[row] = static_cast<int32_t>((*row_arr)[3].value<int64_t>().value_or(0));
+        kernel_params.bias[row] = static_cast<int32_t>(row_arr[3]);
     }
 
     kernel_params.sat_value = (1u << cfg.hardware.raw_bit_depth) - 1;

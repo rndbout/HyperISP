@@ -8,8 +8,6 @@
 #include <string>
 #include <vector>
 
-#include <toml++/toml.hpp>
-
 #include "bnf.hpp"
 
 namespace
@@ -18,17 +16,17 @@ namespace
 BnfKernelParams
 make_params(const IspConfig& cfg)
 {
-    const toml::table* t = cfg.block_params("bnf");
+    const auto* t = cfg.block_params("bnf");
     if (!t)
     {
         throw std::runtime_error("BnfBlock: missing [bnf] config section");
     }
 
     auto get_int = [&](const char* key) -> int32_t
-    { return static_cast<int32_t>((*t)[key].value<int64_t>().value_or(0)); };
+    { return static_cast<int32_t>(cfg.param_int("bnf", key).value_or(0)); };
 
     auto get_float = [&](const char* key) -> float
-    { return static_cast<float>((*t)[key].value<double>().value_or(0.0)); };
+    { return static_cast<float>(cfg.param_float("bnf", key).value_or(0.0)); };
 
     BnfKernelParams kernel_params{};
 

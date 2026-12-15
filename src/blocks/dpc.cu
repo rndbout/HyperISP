@@ -5,8 +5,6 @@
 
 #include <stdexcept>
 
-#include <toml++/toml.hpp>
-
 #include "dpc.hpp"
 
 namespace
@@ -15,14 +13,14 @@ namespace
 DpcKernelParams
 make_params(const IspConfig& cfg)
 {
-    const toml::table* t = cfg.block_params("dpc");
+    const auto* t = cfg.block_params("dpc");
     if (!t)
     {
         throw std::runtime_error("DpcBlock: missing [dpc] config section");
     }
 
     DpcKernelParams kernel_params{};
-    kernel_params.diff_threshold = (*t)["diff_threshold"].value<int64_t>().value_or(0);
+    kernel_params.diff_threshold = cfg.param_int("dpc", "diff_threshold").value_or(0);
     return kernel_params;
 }
 

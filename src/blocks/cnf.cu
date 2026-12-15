@@ -7,8 +7,6 @@
 #include <memory>
 #include <stdexcept>
 
-#include <toml++/toml.hpp>
-
 #include "cnf.hpp"
 
 namespace
@@ -17,12 +15,12 @@ namespace
 CnfKernelParams
 make_params(const IspConfig& cfg)
 {
-    const toml::table* t = cfg.block_params("cnf");
+    const auto* t = cfg.block_params("cnf");
     if (!t)
         throw std::runtime_error("CnfBlock: missing [cnf] config section");
 
     auto get_int = [&](const char* key) -> int32_t
-    { return static_cast<int32_t>((*t)[key].value<int64_t>().value_or(0)); };
+    { return static_cast<int32_t>(cfg.param_int("cnf", key).value_or(0)); };
 
     CnfKernelParams kernel_params;
     kernel_params.diff_threshold = get_int("diff_threshold");

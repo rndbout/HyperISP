@@ -8,8 +8,6 @@
 #include <string>
 #include <vector>
 
-#include <toml++/toml.hpp>
-
 #include "nlm.hpp"
 
 #define NLM_MAX_PATCH 15
@@ -22,14 +20,14 @@ constexpr int32_t LUT_SIZE = 255 * 255;
 NlmKernelParams
 make_params(const IspConfig& cfg)
 {
-    const toml::table* t = cfg.block_params("nlm");
+    const auto* t = cfg.block_params("nlm");
     if (!t)
     {
         throw std::runtime_error("NlmBlock: missing [nlm] config section");
     }
 
     auto get_int = [&](const char* key) -> int32_t
-    { return static_cast<int32_t>((*t)[key].value<int64_t>().value_or(0)); };
+    { return static_cast<int32_t>(cfg.param_int("nlm", key).value_or(0)); };
 
     NlmKernelParams kernel_params{};
     kernel_params.search_window_size = get_int("search_window_size");

@@ -3,9 +3,8 @@
 // Author: Mohamed ElKafafy (m.elsayed4420@gmail.com)
 // Licensed under the GNU General Public License v3.0 (GPL-3.0)
 
+#include <cctype>
 #include <stdexcept>
-
-#include <toml++/toml.hpp>
 
 #include "cfa.hpp"
 
@@ -15,7 +14,7 @@ namespace
 CfaKernelParams
 make_params(const IspConfig& cfg)
 {
-    const toml::table* t = cfg.block_params("cfa");
+    const auto* t = cfg.block_params("cfa");
 
     if (!t)
     {
@@ -25,7 +24,7 @@ make_params(const IspConfig& cfg)
     CfaKernelParams kernel_params;
 
     kernel_params.is_rggb = std::tolower(cfg.hardware.bayer_pattern[0]) == 'r';
-    kernel_params.mode = ((*t)["mode"].value<std::string>().value_or("")) == "malvar"
+    kernel_params.mode = (cfg.param_string("cfa", "mode").value_or("")) == "malvar"
                              ? CfaMode::Malvar
                              : CfaMode::Bilinear;
 

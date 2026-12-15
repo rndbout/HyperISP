@@ -30,6 +30,79 @@ IspConfig::block_params(const std::string& name) const
     return nullptr;
 }
 
+namespace
+{
+
+template <typename T>
+std::optional<T>
+lookup(const toml::table* tbl, const std::string& key)
+{
+    if (!tbl)
+    {
+        return std::nullopt;
+    }
+    return (*tbl)[key].value<T>();
+}
+
+}  // namespace
+
+std::optional<int64_t>
+IspConfig::param_int(const std::string& block, const std::string& key) const
+{
+    return lookup<int64_t>(block_params(block), key);
+}
+
+std::optional<uint64_t>
+IspConfig::param_uint(const std::string& block, const std::string& key) const
+{
+    return lookup<uint64_t>(block_params(block), key);
+}
+
+std::optional<double>
+IspConfig::param_float(const std::string& block, const std::string& key) const
+{
+    return lookup<double>(block_params(block), key);
+}
+
+std::optional<std::string>
+IspConfig::param_string(const std::string& block, const std::string& key) const
+{
+    return lookup<std::string>(block_params(block), key);
+}
+
+std::optional<std::vector<std::vector<int64_t>>>
+IspConfig::param_int_rows(const std::string& block, const std::string& key) const
+{
+    const toml::table* tbl = block_params(block);
+    if (!tbl)
+    {
+        return std::nullopt;
+    }
+
+    const toml::array* outer = (*tbl)[key].as_array();
+    if (!outer)
+    {
+        return std::nullopt;
+    }
+
+    std::vector<std::vector<int64_t>> rows;
+    rows.reserve(outer->size());
+    for (const toml::node& row_node : *outer)
+    {
+        std::vector<int64_t> row;
+        if (const toml::array* inner = row_node.as_array())
+        {
+            row.reserve(inner->size());
+            for (const toml::node& v : *inner)
+            {
+                row.push_back(v.value<int64_t>().value_or(0));
+            }
+        }
+        rows.push_back(std::move(row));
+    }
+    return rows;
+}
+
 IspConfig
 IspConfig::load(const std::string& path)
 {

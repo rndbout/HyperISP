@@ -9,8 +9,6 @@
 #include <thrust/iterator/counting_iterator.h>
 #include <thrust/transform.h>
 
-#include <toml++/toml.hpp>
-
 #include "gac.hpp"
 
 namespace
@@ -34,15 +32,15 @@ struct GammaLut
 GacKernelParams
 make_params(const IspConfig& cfg)
 {
-    const toml::table* t = cfg.block_params("gac");
+    const auto* t = cfg.block_params("gac");
     if (!t)
         throw std::runtime_error("GacBlock: missing [gac] config section");
 
     GacKernelParams kernel_params{};
-    kernel_params.gain = static_cast<uint32_t>((*t)["gain"].value<int64_t>().value_or(256));
+    kernel_params.gain = static_cast<uint32_t>(cfg.param_int("gac", "gain").value_or(256));
     kernel_params.hdr_sat = (1u << cfg.hardware.raw_bit_depth) - 1;
 
-    const double gamma = (*t)["gamma"].value<double>().value_or(1.0);
+    const double gamma = cfg.param_float("gac", "gamma").value_or(1.0);
     const uint32_t lut_size = kernel_params.hdr_sat + 1;
 
     uint8_t* device_lut = nullptr;

@@ -3,9 +3,8 @@
 // Author: Mohamed ElKafafy (m.elsayed4420@gmail.com)
 // Licensed under the GNU General Public License v3.0 (GPL-3.0)
 
+#include <cctype>
 #include <stdexcept>
-
-#include <toml++/toml.hpp>
 
 #include "awb.hpp"
 
@@ -15,14 +14,14 @@ namespace
 AwbKernelParams
 make_params(const IspConfig& cfg)
 {
-    const toml::table* t = cfg.block_params("awb");
+    const auto* t = cfg.block_params("awb");
     if (!t)
     {
         throw std::runtime_error("AwbBlock: missing [awb] config section");
     }
 
     auto get_int = [&](const char* key) -> uint32_t
-    { return static_cast<uint32_t>((*t)[key].value<uint64_t>().value_or(0)); };
+    { return static_cast<uint32_t>(cfg.param_uint("awb", key).value_or(0)); };
 
     AwbKernelParams kernel_params;
 

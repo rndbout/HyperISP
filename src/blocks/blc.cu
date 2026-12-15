@@ -6,8 +6,6 @@
 #include <cctype>
 #include <stdexcept>
 
-#include <toml++/toml.hpp>
-
 #include "blc.hpp"
 
 namespace
@@ -23,14 +21,14 @@ namespace
 BlcKernelParams
 make_params(const IspConfig& cfg)
 {
-    const toml::table* t = cfg.block_params("blc");
+    const auto* t = cfg.block_params("blc");
     if (!t)
     {
         throw std::runtime_error("BlcBlock: missing [blc] config section");
     }
 
     auto get_int = [&](const char* key) -> int32_t
-    { return static_cast<int32_t>((*t)[key].value<int64_t>().value_or(0)); };
+    { return static_cast<int32_t>(cfg.param_int("blc", key).value_or(0)); };
 
     BlcKernelParams kernel_params{};
     kernel_params.bl_r = get_int("bl_r");
