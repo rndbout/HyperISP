@@ -5,11 +5,11 @@
 
 #include <cstdlib>
 #include <filesystem>
-#include <print>
 
 #include <cmdparser.hpp>
 #include <frames_io.hpp>
 #include <hyperisp.hpp>
+#include <print_compat.hpp>
 
 int
 main(int argc, char* argv[])
@@ -31,11 +31,11 @@ main(int argc, char* argv[])
     }
     catch (const std::exception& e)
     {
-        std::println(stderr, "Error loading config: {}", e.what());
+        hyperisp::println(stderr, "Error loading config: {}", e.what());
         return EXIT_FAILURE;
     }
 
-    std::print("Config loaded: {}\n", config_path);
+    hyperisp::print("Config loaded: {}\n", config_path);
 
     PipelineData data;
     try
@@ -45,30 +45,30 @@ main(int argc, char* argv[])
     }
     catch (const std::exception& e)
     {
-        std::println(stderr, "Error loading RAW: {}", e.what());
+        hyperisp::println(stderr, "Error loading RAW: {}", e.what());
         return EXIT_FAILURE;
     }
 
     auto& bayer = *data.bayer;
     const auto& hw = cfg.hardware;
-    std::print("RAW loaded   : {}\n", raw_path);
-    std::print("  Size       : {}x{}  pitch={} bytes\n", bayer.width(), bayer.height(),
-               bayer.pitch());
-    std::print("  Sensor     : {}x{}  {}-bit  pattern={}\n", hw.raw_width, hw.raw_height,
-               hw.raw_bit_depth, hw.bayer_pattern);
+    hyperisp::print("RAW loaded   : {}\n", raw_path);
+    hyperisp::print("  Size       : {}x{}  pitch={} bytes\n", bayer.width(), bayer.height(),
+                    bayer.pitch());
+    hyperisp::print("  Sensor     : {}x{}  {}-bit  pattern={}\n", hw.raw_width, hw.raw_height,
+                    hw.raw_bit_depth, hw.bayer_pattern);
 
     cudaStream_t stream;
     cudaStreamCreate(&stream);
 
     IspPipeline pipeline(cfg, stream);
 
-    std::print("Pipeline     :");
+    hyperisp::print("Pipeline     :");
     for (auto& name : pipeline.block_order())
-        std::print(" {}", name);
-    std::print("\n");
+        hyperisp::print(" {}", name);
+    hyperisp::print("\n");
 
     pipeline.set_stage_callback([](const char* name, float elapsed_ms)
-    { std::print("  [{}] done in {:.6f} ms\n", name, elapsed_ms); });
+    { hyperisp::print("  [{}] done in {:.6f} ms\n", name, elapsed_ms); });
 
     try
     {
@@ -76,7 +76,7 @@ main(int argc, char* argv[])
     }
     catch (const std::exception& e)
     {
-        std::println(stderr, "{}", e.what());
+        hyperisp::println(stderr, "{}", e.what());
         cudaStreamDestroy(stream);
         return EXIT_FAILURE;
     }
@@ -89,7 +89,7 @@ main(int argc, char* argv[])
     }
     catch (std::filesystem::filesystem_error& e)
     {
-        std::println(stderr, "{}", e.what());
+        hyperisp::println(stderr, "{}", e.what());
         return EXIT_FAILURE;
     }
 

@@ -7,12 +7,12 @@
 
 #include <cstdint>
 #include <fstream>
-#include <print>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
 #include <frame.hpp>
+#include <print_compat.hpp>
 
 inline PitchedFrame<uint16_t>
 load_raw(const std::string& path, uint32_t width, uint32_t height)
@@ -77,7 +77,7 @@ save_raw(PitchedFrame<uint16_t>& frame, const std::string& path)
             throw std::runtime_error("save_raw: write error at row " + std::to_string(y));
         }
     }
-    std::println("Saved        : {}", path);
+    hyperisp::println("Saved        : {}", path);
 }
 
 template <typename T>
@@ -108,5 +108,5 @@ save_rgb(PitchedFrame<T>& frame, const std::string& path)
             throw std::runtime_error("save_rgb: write error at row " + std::to_string(y));
         }
     }
-    std::println("Saved        : {}", path);
+    hyperisp::println("Saved        : {}", path);
 }
