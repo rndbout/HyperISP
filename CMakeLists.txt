@@ -1,7 +1,17 @@
 cmake_minimum_required(VERSION 3.20)
+# Build for the GPU in this machine unless the caller picks architectures
+# (e.g. -DCMAKE_CUDA_ARCHITECTURES=87 for Jetson Orin, 120 for RTX 50-series).
+# Must be set before project(), which otherwise fills in its own default.
+if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
+        set(CMAKE_CUDA_ARCHITECTURES native)
+    else()
+        set(CMAKE_CUDA_ARCHITECTURES 120)
+    endif()
+endif()
+
 project(hyperISP LANGUAGES CXX CUDA)
 
-set(CMAKE_CUDA_ARCHITECTURES 120)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(FetchContent)
